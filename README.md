@@ -240,6 +240,15 @@ The chart supplies `VERDACCIO_PORT=4873` even when `extraEnvVars` is empty or
 contains other variables. To override it, include a `VERDACCIO_PORT` entry with
 `value` or `valueFrom`; the chart preserves that entry without adding a duplicate.
 
+Overriding `VERDACCIO_PORT` only changes the port Verdaccio listens on. The
+container port, the health probes and the nginx sidecar still use `4873`, so a
+different value leaves the pod unready and restarting with the default probes.
+To expose another port to clients, set `service.port` instead.
+
+Since chart 7.8.0, `extraEnvVars` entries are evaluated as templates. When
+upgrading, escape any value that must keep a literal `{{`, for example as
+`{{ "{{" }}`.
+
 ### Pinning an image by digest
 
 Set `image.digest` to the image's `sha256:...` digest to deploy an immutable image.
@@ -265,12 +274,10 @@ probes target port 4873 on the Pod IP, not the sidecar. The default image
 (`verdaccio/verdaccio` at the chart `appVersion`) starts with
 `VERDACCIO_ADDRESS=0.0.0.0` and accepts IPv4 connections only, so the Pod never
 becomes Ready until the listen address is changed. Set it through
-`extraEnvVars`; the list replaces the chart default, so keep `VERDACCIO_PORT`:
+`extraEnvVars`:
 
 ```yaml
 extraEnvVars:
-  - name: VERDACCIO_PORT
-    value: "4873"
   - name: VERDACCIO_ADDRESS
     value: "[::]"
 ```

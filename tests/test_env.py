@@ -44,6 +44,15 @@ class EnvironmentVariables(unittest.TestCase):
                     }}},
                 ])
 
+    def test_escaped_braces_stay_literal(self):
+        for workload in ("deployment", "statefulset"):
+            with self.subTest(workload=workload):
+                docs = render({"type": workload, "extraEnvVars": [
+                    {"name": "LITERAL", "value": 'Hello {{ "{{" }} name }}'},
+                ]})
+                self.assertIn({"name": "LITERAL", "value": "Hello {{ name }}"},
+                              container(docs, workload)["env"])
+
     def test_explicit_port_is_rendered_without_duplicates(self):
         cases = (
             ({"name": "VERDACCIO_PORT", "value": "5000"},

@@ -126,7 +126,7 @@ spec:
               name: config
               readOnly: true
           env:
-            {{- include "verdaccio.env" . | nindent 12 }}
+            {{- include "verdaccio.env" . | trim | nindent 12 }}
       volumes:
       - name: config
         configMap:
